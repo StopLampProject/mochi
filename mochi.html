@@ -3,175 +3,111 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Mochi Bot (Fixed Auto-Reset)</title>
+  <title>AI Mochi Bot</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
     body {
-      background-color: #0d0f12;
+      background-color: #0d0d0d;
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       display: flex;
       flex-direction: column;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
       height: 100vh;
       overflow: hidden;
-      font-family: 'Segoe UI', sans-serif;
+      user-select: none;
     }
-
-    .mochi-container {
-      position: relative;
+    #mochiContainer {
       width: 260px;
-      height: 210px;
-      background: radial-gradient(circle at 30% 30%, #ffffff, #f0e6f5);
-      border-radius: 50% 50% 45% 45%;
-      box-shadow: 0 0 50px rgba(255, 255, 255, 0.3), inset 0 -10px 20px rgba(0,0,0,0.05);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      animation: float 3s ease-in-out infinite;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-
-    .mochi-container.thinking {
-      animation: thinkBounce 0.8s ease-in-out infinite alternate;
-      box-shadow: 0 0 60px rgba(186, 104, 200, 0.6), inset 0 -10px 20px rgba(0,0,0,0.05);
-    }
-
-    .mochi-container.surprised .eye {
-      transform: scale(1.25);
-    }
-
-    .eyes {
-      display: flex;
-      gap: 65px;
-      margin-top: -15px;
-      transition: all 0.2s ease;
-    }
-    .eye {
-      width: 38px;
-      height: 48px;
-      background: #2a2228;
+      height: 260px;
+      background-color: #ffffff;
       border-radius: 50%;
       position: relative;
-      animation: blink 4s infinite;
-      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 40px rgba(255, 255, 255, 0.25);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+      cursor: pointer;
     }
+    .eye {
+      width: 32px;
+      height: 38px;
+      background-color: #1a1a1a;
+      border-radius: 50%;
+      position: absolute;
+      top: 95px;
+    }
+    .eye.left { left: 65px; }
+    .eye.right { right: 65px; }
     .eye::after {
       content: '';
       position: absolute;
-      top: 6px; left: 7px;
-      width: 14px; height: 14px;
-      background: #fff; border-radius: 50%;
-    }
-    .eye::before {
-      content: '';
-      position: absolute;
-      bottom: 8px; right: 8px;
-      width: 7px; height: 7px;
-      background: #fff; border-radius: 50%;
-    }
-
-    .mochi-container.happy .eye {
-      height: 20px;
-      border-radius: 40px 40px 0 0;
-      background: #2a2228;
-      animation: none;
-    }
-    .mochi-container.happy .eye::after,
-    .mochi-container.happy .eye::before {
-      display: none;
-    }
-    
-    .mouth {
-      width: 18px;
-      height: 10px;
-      border-bottom: 3.5px solid #2a2228;
-      border-radius: 0 0 10px 10px;
-      margin-top: 4px;
-      transition: all 0.2s ease;
-    }
-
-    .mouth.thinking {
       width: 12px;
       height: 12px;
-      background: #2a2228;
-      border: none;
+      background: #ffffff;
       border-radius: 50%;
+      top: 5px;
+      left: 5px;
     }
-
-    .mouth.talking {
-      border-bottom: none;
-      background: #2a2228;
-      border-radius: 50%;
-      animation: mouthMove 0.15s infinite alternate;
-    }
-
-    .cheeks {
-      display: flex;
-      gap: 110px;
+    .mouth {
+      width: 26px;
+      height: 14px;
+      border-bottom: 4px solid #1a1a1a;
+      border-radius: 0 0 16px 16px;
       position: absolute;
-      top: 105px;
-    }
-    .cheek {
-      width: 28px;
-      height: 16px;
-      background: #ffb3c6;
-      border-radius: 50%;
-      opacity: 0.75;
-      filter: blur(1px);
+      top: 145px;
       transition: all 0.2s ease;
     }
-    .mochi-container.happy .cheek {
-      opacity: 1;
-      transform: scale(1.15);
+    .mouth.talking {
+      height: 22px;
+      border-radius: 50%;
+      background: #1a1a1a;
+      animation: talk 0.2s infinite alternate;
     }
-
-    .status {
-      margin-top: 40px;
-      color: #a0aab8;
-      font-size: 14px;
-      letter-spacing: 1px;
+    .mouth.thinking {
+      width: 16px;
+      height: 16px;
+      border: 4px solid #1a1a1a;
+      border-radius: 50%;
+    }
+    #mochiContainer.surprised {
+      box-shadow: 0 0 60px rgba(255, 255, 255, 0.9);
+      transform: scale(1.08);
+    }
+    #mochiContainer.thinking {
+      transform: scale(0.95);
+    }
+    #status {
+      margin-top: 35px;
+      font-size: 1.1rem;
       font-weight: 500;
+      color: #aaaaaa;
       text-align: center;
-      padding: 0 20px;
-      max-width: 800px;
-      line-height: 1.5;
+      max-width: 85%;
+      min-height: 50px;
+      line-height: 1.4;
     }
-
-    @keyframes blink {
-      0%, 90%, 100% { transform: scaleY(1); }
-      95% { transform: scaleY(0.1); }
-    }
-    @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-8px); }
-    }
-    @keyframes thinkBounce {
-      0% { transform: translateY(0px) rotate(-2deg); }
-      100% { transform: translateY(-12px) rotate(2deg); }
-    }
-    @keyframes mouthMove {
-      0% { width: 14px; height: 8px; }
-      100% { width: 22px; height: 18px; }
+    @keyframes talk {
+      0% { height: 10px; }
+      100% { height: 24px; }
     }
   </style>
 </head>
-<body>
+<body onclick="activateStandby()">
 
-  <div class="mochi-container" id="mochiContainer" onclick="activateStandby()">
-    <div class="eyes">
-      <div class="eye"></div>
-      <div class="eye"></div>
-    </div>
-    <div class="mouth" id="mouth"></div>
-    <div class="cheeks">
-      <div class="cheek"></div>
-      <div class="cheek"></div>
-    </div>
+  <div id="mochiContainer">
+    <div class="eye left"></div>
+    <div class="eye right"></div>
+    <div id="mouth" class="mouth"></div>
   </div>
-  
-  <div class="status" id="status">Ketuk Mochi Sekali untuk Aktifkan Standby</div>
+
+  <div id="status">Ketuk layar Mochi untuk mengaktifkan...</div>
 
   <script>
     const GROQ_API_KEY = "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";
@@ -187,6 +123,7 @@
     let isWaitingForCommand = false;
     let commandTimer = null;
     let ttsWatchdog = null;
+    let isMicStarting = false;
 
     function setExpression(state) {
       mochiContainer.classList.remove('thinking', 'happy', 'surprised');
@@ -215,6 +152,7 @@
       recognition.interimResults = false;
 
       recognition.onstart = () => {
+        isMicStarting = false;
         if (!isProcessing) {
           if (isWaitingForCommand) {
             statusText.innerText = "Mochi Mendengarkan Pertanyaanmu...";
@@ -273,33 +211,47 @@
       };
 
       recognition.onend = () => {
+        isMicStarting = false;
         if (isStandbyActive && !isProcessing) {
-          setTimeout(restartListening, 300);
+          setTimeout(restartListening, 1500);
         }
       };
 
       recognition.onerror = (e) => {
-        if (isStandbyActive && !isProcessing && e.error !== 'no-speech') {
-          setTimeout(restartListening, 1000);
+        isMicStarting = false;
+        console.warn("Error Mic:", e.error);
+        
+        if (e.error === 'not-allowed') {
+          statusText.innerText = "ERROR: Izin Mikrofon Ditolak HP!";
+        } else if (e.error === 'network') {
+          statusText.innerText = "ERROR: Butuh Koneksi Internet!";
+        } else if (e.error !== 'no-speech') {
+          statusText.innerText = `Status Mic: ${e.error}`;
+        }
+
+        if (isStandbyActive && !isProcessing && e.error !== 'not-allowed') {
+          setTimeout(restartListening, 2000);
         }
       };
     }
 
     function restartListening() {
-      if (!isStandbyActive || isProcessing) return;
+      if (!isStandbyActive || isProcessing || isMicStarting) return;
+      isMicStarting = true;
       try { recognition.abort(); } catch(e){}
       setTimeout(() => {
-        try { recognition.start(); } catch(e){}
-      }, 200);
+        try { recognition.start(); } catch(e){ isMicStarting = false; }
+      }, 300);
     }
 
     function activateStandby() {
+      if (isStandbyActive) return;
       if (!SpeechRecognition) return;
       isStandbyActive = true;
       isProcessing = false;
       isWaitingForCommand = false;
       initRecognition();
-      try { recognition.start(); } catch(e){}
+      restartListening();
     }
 
     async function askGroqDirect(text) {
@@ -323,30 +275,20 @@
               { role: "user", content: text }
             ],
             temperature: 0.5,
-            max_tokens: 100 // MEMBATASI TEKS PAKSA AGAR TIDAK EROR
+            max_tokens: 100
           })
         });
 
         const data = await response.json();
+        if (!response.ok || data.error) throw new Error(data.error?.message || "Gagal API");
 
-        if (!response.ok || data.error) {
-          throw new Error(data.error?.message || "Gagal mengambil respon Groq");
-        }
-
-        let reply = data.choices[0].message.content;
-        
-        // Pembersihan Teks Ektrem agar Suara Tidak Stuck
-        reply = reply.replace(/[\*\-#_~`>]/g, '')
-                     .replace(/\n+/g, ' ')
-                     .trim();
-        
+        let reply = data.choices[0].message.content.replace(/[\*\-#_~`>]/g, '').replace(/\n+/g, ' ').trim();
         statusText.innerText = reply;
         speak(reply, () => {
           setExpression('idle');
           restartListening();
         });
       } catch (e) {
-        console.error("Error Groq:", e);
         statusText.innerText = "Gagal terhubung ke Groq AI!";
         speak("Maaf, terjadi masalah koneksi.", () => {
           setExpression('idle');
@@ -355,7 +297,6 @@
       }
     }
 
-    // FUNGSI SUARA DENGAN PENGAMAN TIMEOUT (PENCEGAH STUCK)
     function speak(text, onComplete) {
       window.speechSynthesis.cancel();
       clearTimeout(ttsWatchdog);
@@ -366,7 +307,6 @@
       utterance.rate = 1.0;
 
       let hasFinished = false;
-
       const finishAction = () => {
         if (hasFinished) return;
         hasFinished = true;
@@ -376,20 +316,14 @@
         if (onComplete) onComplete();
       };
 
-      utterance.onstart = () => {
-        setExpression('talking');
-      };
-
+      utterance.onstart = () => setExpression('talking');
       utterance.onend = finishAction;
       utterance.onerror = finishAction;
 
-      // Watchdog Timer: Jika browser hang bicara > 10 detik, paksa reset sistem
-      const safeTime = Math.max(5000, text.length * 150);
       ttsWatchdog = setTimeout(() => {
-        console.warn("TTS timeout / stuck detected, forcing reset.");
         window.speechSynthesis.cancel();
         finishAction();
-      }, safeTime);
+      }, Math.max(5000, text.length * 150));
 
       window.speechSynthesis.speak(utterance);
     }
